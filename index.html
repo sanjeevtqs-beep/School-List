@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎒 School Checklist</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .checklist-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 20px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .checklist-item:hover {
+            background: #e8f5e9;
+            border-color: #4CAF50;
+        }
+
+        .checklist-item.checked {
+            background: #e8f5e9;
+            border-color: #4CAF50;
+        }
+
+        .checklist-item.checked .item-text {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .checkbox {
+            width: 28px;
+            height: 28px;
+            border: 3px solid #ddd;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .checklist-item.checked .checkbox {
+            background: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        .checkbox::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .checklist-item.checked .checkbox::after {
+            opacity: 1;
+        }
+
+        .item-icon {
+            font-size: 1.8rem;
+            margin-right: 12px;
+        }
+
+        .item-text {
+            font-size: 1.1rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .all-done {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #4CAF50, #8BC34A);
+            border-radius: 12px;
+            margin-top: 20px;
+            color: white;
+            animation: celebrate 0.5s ease;
+        }
+
+        .all-done.show {
+            display: block;
+        }
+
+        .all-done h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            .item-text {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎒 School Checklist</h1>
+            <p>School jaane se pehle sab check karo!</p>
+        </div>
+
+        <div class="checklist-card">
+            <div class="progress-text">
+                <span id="completed-count">0</span> / <span id="total-count">10</span> items done
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div id="checklist">
+                <div class="checklist-item" data-id="bag">
+                    <div class="checkbox"></div>
+                    <span class="item-icon">🎒</span>
+                    <span class="item-text">School Bag</span>
+                </div>
+
+                <div class="checklist-item" data-id="books">
+                    <div class="checkbox"></div>
+                    <span class="item-icon">📚</span>
+                    <span class="item-text">Books & Notebooks</span>
+                </div>
+
+                <div class="checklist-item" data-id="homework">
+                    <div class="checkbox"></div>
+                    <span class="item-icon">📝</span>
+                    <span class="item-text">Homework</span>
+                </div>
+
+                <div class="checklist-item" data-id="water">
+                    <div class="checkbox"></div>
+                    <span class="item-icon">💧</span>
+                    <span class="item-text">Water Bottle</span>
+                </div>
+
+                <div class="checklist-item" data-id="lunch">
+                    <div class="checkbox"></div>
+                    <span class="item-icon">🍱</span>
+                    <span class="item-text">Lunch Box / Tiffin</span>
+                </div>
+
+                <div class="checklist-item" data-id="idcard">
+                    <div class="checkbox"></div>
+                    <span class="item-icon">🪪</span>
+                    <span class="item-text">ID Card</span>
+                </div>
+
+                <div class="checklist-item" data-id="pencilbox">
+                    <div class="checkbox"></div>
+                    <span class="item-icon">✏️</span>
+                    <span class="item-text">Pencil Box / Stationery</span>
+                </div>
+
+                <div class="checklist-item" data-id="uniform">
+                    <div class="checkbox"></div>
+                    <span class="item-icon">👔</span>
+                    <span class="item-text">Uniform, Belt & Shoes</span>
+                </div>
+
+                <div class="checklist-item" data-id="hanky">
+                    <div class="checkbox"></div>
+                    <span class="item-icon">🧻</span>
+                    <span class="item-text">Handkerchief / Rumal</span>
+                </div>
+
+                <div class="checklist-item" data-id="diary">
+                    <div class="checkbox"></div>
+                    <span class="item-icon">📔</span>
+                    <span class="item-text">School Diary</span>
+                </div>
+            </div>
+
+            <div class="all-done" id="all-done">
+                <h2>🎉 Sab Ready!</h2>
+                <p>Ab school jao, good luck!</p>
+            </div>
+
+            <button class="reset-btn" onclick="resetChecklist()">
+                🔄 Naya Din - Reset Karo
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'schoolChecklist';
+
+        // Load saved state
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const checkedItems = JSON.parse(saved);
+                checkedItems.forEach(id => {
+                    const item = document.querySelector(`[data-id="${id}"]`);
+                    if (item) {
+                        item.classList.add('checked');
+                    }
+                });
+            }
+            updateProgress();
+        }
+
+        // Save state
+        function saveState() {
+            const checkedItems = [];
+            document.querySelectorAll('.checklist-item.checked').forEach(item => {
+                checkedItems.push(item.dataset.id);
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedItems));
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const total = document.querySelectorAll('.checklist-item').length;
+            const checked = document.querySelectorAll('.checklist-item.checked').length;
+            const percentage = (checked / total) * 100;
+
+            document.getElementById('completed-count').textContent = checked;
+            document.getElementById('total-count').textContent = total;
+            document.getElementById('progress-fill').style.width = percentage + '%';
+
+            // Show celebration if all done
+            const allDone = document.getElementById('all-done');
+            if (checked === total) {
+                allDone.classList.add('show');
+            } else {
+                allDone.classList.remove('show');
+            }
+        }
+
+        // Toggle item
+        function toggleItem(item) {
+            item.classList.toggle('checked');
+            saveState();
+            updateProgress();
+        }
+
+        // Reset checklist
+        function resetChecklist() {
+            document.querySelectorAll('.checklist-item').forEach(item => {
+                item.classList.remove('checked');
+            });
+            saveState();
+            updateProgress();
+        }
+
+        // Add click listeners
+        document.querySelectorAll('.checklist-item').forEach(item => {
+            item.addEventListener('click', () => toggleItem(item));
+        });
+
+        // Load state on page load
+        loadState();
+    </script>
+</body>
+</html>
